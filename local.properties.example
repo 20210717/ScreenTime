@@ -1,0 +1,8 @@
+# 复制成 local.properties 后填自己的值。这个文件本身不要提交。
+sdk.dir=/path/to/Android/Sdk
+
+# 想构建已签名 release 时才需要；不填就只出 unsigned APK
+RELEASE_STORE_FILE=/path/to/your.jks
+RELEASE_STORE_PASSWORD=changeit
+RELEASE_KEY_ALIAS=changeit
+RELEASE_KEY_PASSWORD=changeit

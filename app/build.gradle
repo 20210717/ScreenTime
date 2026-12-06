@@ -1,0 +1,68 @@
+plugins {
+    id 'com.android.application'
+}
+
+// 签名信息不写进仓库：从 local.properties 读（该文件已在 .gitignore 里）
+def localProps = new Properties()
+def localFile = rootProject.file("local.properties")
+if (localFile.exists()) {
+    localFile.withInputStream { localProps.load(it) }
+}
+
+def storePath = localProps.getProperty("RELEASE_STORE_FILE")
+def storePass = localProps.getProperty("RELEASE_STORE_PASSWORD")
+def aliasName = localProps.getProperty("RELEASE_KEY_ALIAS")
+def aliasPass = localProps.getProperty("RELEASE_KEY_PASSWORD")
+def hasSigning = storePath && storePass && aliasName && aliasPass
+
+android {
+    namespace 'com.yg.screentime'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.yg.screentime"
+        minSdk 24
+        targetSdk 34
+        versionCode 7
+        versionName "3.3"
+    }
+
+    signingConfigs {
+        if (hasSigning) {
+            release {
+                storeFile file(storePath)
+                storePassword storePass
+                keyAlias aliasName
+                keyPassword aliasPass
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            if (hasSigning) {
+                signingConfig signingConfigs.release
+            }
+        }
+        release {
+            minifyEnabled false
+            if (hasSigning) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+// 零第三方依赖：只用系统框架
+dependencies {
+}

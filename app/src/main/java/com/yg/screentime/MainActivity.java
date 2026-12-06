@@ -1,0 +1,265 @@
+package com.yg.screentime;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
+import android.provider.Settings;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+/** 外壳：液态玻璃底 + 双页切换（亮屏使用 / 锁屏记录） */
+public class MainActivity extends Activity implements UsagePage.Host {
+
+    private static final long WINDOW = 7 * Reading.DAY;
+
+    private ScrollView scroll;
+    private LinearLayout contentRoot;
+    private TextView tabUsage;
+    private TextView tabLock;
+
+    private int tab = 0;
+    private Reading.Result data;
+    private UsagePage usagePage;
+    private LockPage lockPage;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        try {
+            getWindow().setStatusBarColor(0xFFEDF2FF);
+            getWindow().getDecorView().setSystemUiVisibility(
+                    View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+        } catch (Throwable ignored) {
+        }
+        usagePage = new UsagePage(this, this);
+        lockPage = new LockPage(this, this);
+        buildShell();
+        refresh();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        refresh();
+    }
+
+    // ---------------- 外壳 ----------------
+
+    private void buildShell() {
+        FrameLayout root = new FrameLayout(this);
+        root.addView(new LiquidBackground(this), new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        root.addView(col, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        col.addView(header(), new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        col.addView(tabBar(), tabBarParams());
+
+        scroll = new ScrollView(this);
+        scroll.setBackgroundColor(Color.TRANSPARENT);
+        scroll.setVerticalScrollBarEnabled(false);
+        scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        contentRoot = new LinearLayout(this);
+        contentRoot.setOrientation(LinearLayout.VERTICAL);
+        contentRoot.setPadding(UiKit.dp(this, 16), 0, UiKit.dp(this, 16), UiKit.dp(this, 28));
+        scroll.addView(contentRoot, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        col.addView(scroll, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        setContentView(root);
+    }
+
+    private View header() {
+        LinearLayout h = UiKit.row(this);
+        h.setPadding(UiKit.dp(this, 20), UiKit.dp(this, 20), UiKit.dp(this, 20),
+                UiKit.dp(this, 10));
+        h.addView(UiKit.textBold(this, "屏幕记录", 24, UiKit.C_TEXT), UiKit.weight());
+
+        TextView refresh = UiKit.text(this, "刷新", 13, UiKit.C_ACCENT);
+        refresh.setPadding(UiKit.dp(this, 12), UiKit.dp(this, 6), 0, UiKit.dp(this, 6));
+        refresh.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                refresh();
+                Toast.makeText(MainActivity.this, "已重新读取", Toast.LENGTH_SHORT).show();
+            }
+        });
+        h.addView(refresh, UiKit.wrap());
+        return h;
+    }
+
+    private View tabBar() {
+        LinearLayout bar = new LinearLayout(this);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(0x4DFFFFFF);
+        g.setCornerRadius(UiKit.dp(this, 22));
+        g.setStroke(UiKit.dp(this, 1), 0x80FFFFFF);
+        bar.setBackground(g);
+        bar.setPadding(UiKit.dp(this, 5), UiKit.dp(this, 5), UiKit.dp(this, 5),
+                UiKit.dp(this, 5));
+
+        tabUsage = makeTab("亮屏时间");
+        tabLock = makeTab("锁屏时间");
+        tabUsage.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                switchTab(0);
+            }
+        });
+        tabLock.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                switchTab(1);
+            }
+        });
+        bar.addView(tabUsage, UiKit.weight());
+        bar.addView(tabLock, UiKit.weight());
+        return bar;
+    }
+
+    private LinearLayout.LayoutParams tabBarParams() {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(UiKit.dp(this, 18), 0, UiKit.dp(this, 18), UiKit.dp(this, 12));
+        return lp;
+    }
+
+    private TextView makeTab(String text) {
+        TextView t = UiKit.textBold(this, text, 14, 0xFF64748B);
+        t.setGravity(Gravity.CENTER);
+        t.setPadding(0, UiKit.dp(this, 11), 0, UiKit.dp(this, 11));
+        return t;
+    }
+
+    private void switchTab(int t) {
+        if (tab == t) {
+            return;
+        }
+        tab = t;
+        updateTabs();
+        renderContent();
+        scroll.scrollTo(0, 0);
+    }
+
+    private void updateTabs() {
+        applyTabStyle(tabUsage, tab == 0);
+        applyTabStyle(tabLock, tab == 1);
+    }
+
+    private void applyTabStyle(TextView t, boolean on) {
+        if (on) {
+            GradientDrawable g = new GradientDrawable();
+            g.setColor(0xF2FFFFFF);
+            g.setCornerRadius(UiKit.dp(this, 17));
+            t.setBackground(g);
+            t.setTextColor(0xFF1E1E2E);
+            t.setElevation(UiKit.dp(this, 2));
+        } else {
+            t.setBackground(null);
+            t.setTextColor(0xFF64748B);
+            t.setElevation(0);
+        }
+    }
+
+    // ---------------- 数据 ----------------
+
+    private void refresh() {
+        if (scroll == null) {
+            return;
+        }
+        int keepY = scroll.getScrollY();
+        long now = System.currentTimeMillis();
+        try {
+            data = Reading.loadAll(this, now - WINDOW, now);
+        } catch (Throwable t) {
+            data = new Reading.Result();
+        }
+        updateTabs();
+        renderContent();
+        scroll.post(new Runnable() {
+            @Override
+            public void run() {
+                scroll.scrollTo(0, keepY);
+            }
+        });
+    }
+
+    @Override
+    public void rerender() {
+        int keepY = scroll.getScrollY();
+        renderContent();
+        scroll.post(new Runnable() {
+            @Override
+            public void run() {
+                scroll.scrollTo(0, keepY);
+            }
+        });
+    }
+
+    private void renderContent() {
+        contentRoot.removeAllViews();
+
+        if (!Reading.hasUsageAccess(this)) {
+            contentRoot.addView(permissionCard(), UiKit.matchTop(this, 12));
+            return;
+        }
+        if (data == null || data.isEmpty()) {
+            LinearLayout card = UiKit.glassCard(this);
+            card.addView(UiKit.text(this,
+                    "系统账本里最近 7 天没有记录。\n\n可能是刚授权、系统还没写入，或者 UsageStats 被 ROM 清过。",
+                    14, UiKit.C_SUB), UiKit.match());
+            contentRoot.addView(card, UiKit.matchTop(this, 12));
+            return;
+        }
+
+        if (tab == 0) {
+            usagePage.build(contentRoot, data);
+        } else {
+            lockPage.build(contentRoot, data);
+        }
+    }
+
+    private View permissionCard() {
+        LinearLayout card = UiKit.glassCard(this);
+        card.addView(UiKit.text(this,
+                "还没授予「使用情况访问权限」。\n\n这个权限只读系统账本，不给就什么都读不到；给上之后，最近 7 天的记录会立刻出现。",
+                14, UiKit.C_SUB), UiKit.match());
+
+        Button b = new Button(this);
+        b.setText("去授权");
+        b.setAllCaps(false);
+        b.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                gotoUsageAccess();
+            }
+        });
+        card.addView(b, UiKit.matchTop(this, 10));
+        return card;
+    }
+
+    private void gotoUsageAccess() {
+        try {
+            startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS));
+            Toast.makeText(this, "给「屏幕记录」打开使用情况访问权限", Toast.LENGTH_LONG).show();
+        } catch (Throwable t) {
+            Toast.makeText(this, "打不开设置，请到 设置 → 应用 → 特殊权限 里授权",
+                    Toast.LENGTH_LONG).show();
+        }
+    }
+}
