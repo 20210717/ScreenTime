@@ -70,12 +70,10 @@ class UsagePage {
     private final Map<String, LinearLayout> dayBodies = new HashMap<>();
     private boolean rankExpanded;
 
-    private final SimpleDateFormat hm = new SimpleDateFormat("HH:mm", Locale.getDefault());
-    private final SimpleDateFormat hms = new SimpleDateFormat("HH:mm:ss", Locale.getDefault());
-    private final SimpleDateFormat dayTitleFmt =
-            new SimpleDateFormat("M月d日 EEE", Locale.CHINA);
-    private final SimpleDateFormat dayKeyFmt =
-            new SimpleDateFormat("yyyyMMdd", Locale.getDefault());
+    private final SimpleDateFormat hm;
+    private final SimpleDateFormat hms;
+    private final SimpleDateFormat dayTitleFmt;
+    private final SimpleDateFormat dayKeyFmt;
 
     interface Host {
         void rerender();
@@ -84,6 +82,11 @@ class UsagePage {
     UsagePage(Activity a, Host host) {
         this.a = a;
         this.host = host;
+        Locale locale = AppLocale.locale(a);
+        hm = new SimpleDateFormat("HH:mm", locale);
+        hms = new SimpleDateFormat("HH:mm:ss", locale);
+        dayTitleFmt = new SimpleDateFormat(a.getString(R.string.day_title_pattern), locale);
+        dayKeyFmt = new SimpleDateFormat("yyyyMMdd", Locale.ROOT);
     }
 
     void build(LinearLayout container, Reading.Result result) {
@@ -94,7 +97,8 @@ class UsagePage {
 
         List<Reading.Screen> screens = result.screens;
         if (screens.isEmpty()) {
-            container.addView(emptyHint("最近 7 天没有亮屏记录。"), UiKit.matchTop(a, 12));
+            container.addView(emptyHint(a.getString(R.string.usage_empty)),
+                    UiKit.matchTop(a, 12));
             return;
         }
         container.addView(summaryCard(screens), UiKit.matchTop(a, 12));
@@ -138,31 +142,34 @@ class UsagePage {
         }
         final int dayCount = Math.max(1, days.size());
 
-        card.addView(UiKit.textBold(a, UiKit.dur(totalMs), 30, UiKit.C_TEXT), UiKit.match());
+        card.addView(UiKit.textBold(a, UiKit.dur(a, totalMs), 30, UiKit.C_TEXT), UiKit.match());
 
         card.addView(UiKit.text(a,
-                "最近 7 天亮屏合计 · 共 " + closed + " 次" + (ongoing ? "，另有一次进行中" : ""),
+                a.getString(ongoing ? R.string.summary_screen_ongoing : R.string.summary_screen,
+                        closed),
                 13, UiKit.C_SUB), UiKit.matchTop(a, 6));
 
         LinearLayout avgRow = UiKit.row(a);
         card.addView(avgRow, UiKit.matchTop(a, 10));
         avgRow.addView(UiKit.text(a,
-                "日均 " + UiKit.dur(Math.round((double) totalMs / dayCount))
-                        + "  ·  应用内日均 " + UiKit.dur(Math.round((double) appMs / dayCount)),
+                a.getString(R.string.summary_usage_avg,
+                        UiKit.dur(a, Math.round((double) totalMs / dayCount)),
+                        UiKit.dur(a, Math.round((double) appMs / dayCount))),
                 15, UiKit.C_TEXT), UiKit.weight());
-        avgRow.addView(UiKit.text(a, "按 " + dayCount + " 天算", 11, UiKit.C_HINT), UiKit.wrap());
+        avgRow.addView(UiKit.text(a, a.getString(R.string.based_on_days, dayCount),
+                11, UiKit.C_HINT), UiKit.wrap());
 
         int pct = totalMs > 0 ? (int) Math.round(appMs * 100.0 / totalMs) : 0;
         card.addView(UiKit.text(a,
-                "应用内 " + UiKit.dur(appMs) + " · 占 " + pct + "%    ·    空闲/桌面 "
-                        + UiKit.dur(Math.max(0, totalMs - appMs)),
+                a.getString(R.string.usage_breakdown, UiKit.dur(a, appMs), pct,
+                        UiKit.dur(a, Math.max(0, totalMs - appMs))),
                 13, UiKit.C_SUB), UiKit.matchTop(a, 8));
 
         if (longest != null && longest.ms() > 0) {
             card.addView(UiKit.text(a,
-                    "最长一次 " + UiKit.dur(longest.ms()) + " · "
-                            + dayTitleFmt.format(new Date(longest.start)) + " "
-                            + hm.format(new Date(longest.start)) + " 起",
+                    a.getString(R.string.usage_longest, UiKit.dur(a, longest.ms()),
+                            dayTitleFmt.format(new Date(longest.start)),
+                            hm.format(new Date(longest.start))),
                     12, UiKit.C_HINT), UiKit.matchTop(a, 6));
         }
         return card;
@@ -189,14 +196,17 @@ class UsagePage {
 
         LinearLayout head = UiKit.row(a);
         card.addView(head, UiKit.match());
-        head.addView(UiKit.text(a, "最常用", 14, UiKit.C_SUB), UiKit.weight());
+        head.addView(UiKit.text(a, a.getString(R.string.most_used), 14, UiKit.C_SUB),
+                UiKit.weight());
 
         TextView toggle = UiKit.text(a, "", 12, UiKit.C_ACCENT);
         toggle.setPadding(UiKit.dp(a, 10), UiKit.dp(a, 4), 0, UiKit.dp(a, 4));
         head.addView(toggle, UiKit.wrap());
 
         if (pkgs.size() > RANK_DEFAULT) {
-            toggle.setText(rankExpanded ? "收起" : "展开全部 " + pkgs.size() + " 个");
+            toggle.setText(rankExpanded
+                    ? a.getString(R.string.collapse)
+                    : a.getString(R.string.expand_all_apps, pkgs.size()));
             toggle.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
@@ -205,7 +215,7 @@ class UsagePage {
                 }
             });
         } else {
-            toggle.setText("共 " + pkgs.size() + " 个");
+            toggle.setText(a.getString(R.string.apps_total, pkgs.size()));
             toggle.setTextColor(UiKit.C_HINT);
         }
 
@@ -218,7 +228,8 @@ class UsagePage {
             card.addView(rankRow(pkg, sum.get(pkg), cnt.get(pkg), max), UiKit.match());
         }
         if (pkgs.size() > limit) {
-            card.addView(UiKit.text(a, "还有 " + (pkgs.size() - limit) + " 个应用没列出",
+            card.addView(UiKit.text(a,
+                    a.getString(R.string.more_apps_hidden, pkgs.size() - limit),
                     12, UiKit.C_HINT), UiKit.matchTop(a, 8));
         }
         return card;
@@ -242,7 +253,9 @@ class UsagePage {
         name.setSingleLine(true);
         head.addView(name, UiKit.weight());
 
-        head.addView(UiKit.text(a, UiKit.dur(ms) + (cnt != null && cnt > 1 ? " · " + cnt + "次" : ""),
+        head.addView(UiKit.text(a, UiKit.dur(a, ms)
+                        + (cnt != null && cnt > 1
+                        ? " · " + a.getString(R.string.rank_sessions, cnt) : ""),
                 13, UiKit.C_SUB), UiKit.wrap());
 
         LinearLayout track = new LinearLayout(a);
@@ -369,12 +382,14 @@ class UsagePage {
         box.addView(row, UiKit.match());
         row.addView(UiKit.textBold(a, dayLabel(key), 16, UiKit.C_TEXT), UiKit.weight());
 
-        final TextView toggle = UiKit.text(a, isExpanded(key) ? "收起" : "展开", 12, UiKit.C_HINT);
+        final TextView toggle = UiKit.text(a,
+                a.getString(isExpanded(key) ? R.string.collapse : R.string.expand),
+                12, UiKit.C_HINT);
         row.addView(toggle, UiKit.wrap());
 
         final TextView stats = UiKit.text(a,
-                list.size() + " 次 · 合计 " + UiKit.dur(total)
-                        + " · 最长一次 " + UiKit.dur(longestMs),
+                a.getString(R.string.day_stats, list.size(), UiKit.dur(a, total),
+                        UiKit.dur(a, longestMs)),
                 12, UiKit.C_HINT);
         box.addView(stats, UiKit.matchTop(a, 2));
 
@@ -390,7 +405,7 @@ class UsagePage {
                     }
                     body.setVisibility(nowExpanded ? View.VISIBLE : View.GONE);
                 }
-                toggle.setText(nowExpanded ? "收起" : "展开");
+                toggle.setText(nowExpanded ? R.string.collapse : R.string.expand);
             }
         });
         return box;
@@ -404,7 +419,7 @@ class UsagePage {
         }
         if (list.size() > n) {
             body.addView(UiKit.text(a,
-                    "这一天还有 " + (list.size() - n) + " 次亮屏没显示（上限 " + CARD_LIMIT + "）",
+                    a.getString(R.string.usage_day_limit, list.size() - n, CARD_LIMIT),
                     12, UiKit.C_HINT), UiKit.matchTop(a, 6));
         }
     }
@@ -423,10 +438,10 @@ class UsagePage {
 
     private String dayLabel(String key) {
         if (key.equals(dayKeyFmt.format(new Date()))) {
-            return "今天";
+            return a.getString(R.string.today);
         }
         if (key.equals(yesterdayKey())) {
-            return "昨天";
+            return a.getString(R.string.yesterday);
         }
         try {
             return dayTitleFmt.format(dayKeyFmt.parse(key));
@@ -444,8 +459,9 @@ class UsagePage {
         card.addView(head, UiKit.match());
 
         head.addView(UiKit.text(a, rangeText(s), 15, UiKit.C_TEXT), UiKit.weight());
-        head.addView(UiKit.text(a, UiKit.dur(s.ms())
-                        + (s.src.ongoing && !s.partial ? " · 进行中" : ""),
+        head.addView(UiKit.text(a, UiKit.dur(a, s.ms())
+                        + (s.src.ongoing && !s.partial
+                        ? " · " + a.getString(R.string.ongoing) : ""),
                 13, UiKit.C_SUB), UiKit.wrap());
 
         card.addView(bar(s), barParams());
@@ -456,9 +472,10 @@ class UsagePage {
 
         if (s.partial) {
             card.addView(UiKit.text(a,
-                    "跨天 · 本日部分 · 整段 " + UiKit.dur(s.src.ms()) + "（"
-                            + hm.format(new Date(s.src.start)) + " → "
-                            + (s.src.ongoing ? "现在" : hm.format(new Date(s.src.end))) + "）",
+                    a.getString(R.string.cross_day, UiKit.dur(a, s.src.ms()),
+                            hm.format(new Date(s.src.start)),
+                            s.src.ongoing ? a.getString(R.string.now)
+                                    : hm.format(new Date(s.src.end))),
                     11, UiKit.C_HINT), UiKit.matchTop(a, 6));
         }
 
@@ -480,7 +497,7 @@ class UsagePage {
         if (!s.src.ongoing && s.end == dayEnd) {
             to = "24:00";
         } else if (s.src.ongoing && s.end == s.src.end) {
-            to = "现在";
+            to = a.getString(R.string.now);
         } else {
             to = hm.format(new Date(s.end));
         }
@@ -528,7 +545,7 @@ class UsagePage {
 
     private String topText(Slice s) {
         if (s.segs.isEmpty()) {
-            return "仅亮屏，没有记录到应用";
+            return a.getString(R.string.screen_on_only);
         }
         List<Reading.Seg> sorted = new ArrayList<>(s.segs);
         Collections.sort(sorted, (x, y) -> Long.compare(y.ms(), x.ms()));
@@ -539,10 +556,10 @@ class UsagePage {
                 sb.append(" · ");
             }
             Reading.Seg seg = sorted.get(i);
-            sb.append(AppNames.label(a, seg.pkg)).append(' ').append(UiKit.dur(seg.ms()));
+            sb.append(AppNames.label(a, seg.pkg)).append(' ').append(UiKit.dur(a, seg.ms()));
         }
         if (sorted.size() > n) {
-            sb.append(" · 等").append(sorted.size()).append("个");
+            sb.append(" · ").append(a.getString(R.string.more_apps_compact, sorted.size()));
         }
         return sb.toString();
     }
@@ -555,10 +572,13 @@ class UsagePage {
         int pad = UiKit.dp(a, 18);
         box.setPadding(pad, UiKit.dp(a, 6), pad, UiKit.dp(a, 6));
 
-        box.addView(UiKit.text(a, dayTitleFmt.format(new Date(s.start)) + " "
-                + hms.format(new Date(s.start)) + " → "
-                + (s.src.ongoing && !s.partial ? "现在" : hms.format(new Date(s.end)))
-                + " · " + UiKit.dur(s.ms()) + " · " + s.segs.size() + " 段",
+        String end = s.src.ongoing && !s.partial
+                ? a.getString(R.string.now) : hms.format(new Date(s.end));
+        box.addView(UiKit.text(a,
+                a.getString(R.string.usage_detail_header,
+                        dayTitleFmt.format(new Date(s.start)),
+                        hms.format(new Date(s.start)), end,
+                        UiKit.dur(a, s.ms()), s.segs.size()),
                 13, UiKit.C_HINT), UiKit.match());
 
         android.widget.ScrollView sv = new android.widget.ScrollView(a);
@@ -587,15 +607,15 @@ class UsagePage {
             name.setSingleLine(true);
             r.addView(name, UiKit.weight());
 
-            r.addView(UiKit.text(a, UiKit.dur(seg.ms()), 13, UiKit.C_SUB), UiKit.wrap());
+            r.addView(UiKit.text(a, UiKit.dur(a, seg.ms()), 13, UiKit.C_SUB), UiKit.wrap());
         }
 
         final String plain = plainText(s);
         new AlertDialog.Builder(a)
-                .setTitle("这一次亮屏")
+                .setTitle(R.string.session_title)
                 .setView(box)
-                .setPositiveButton("复制", (d, w) -> copy(plain))
-                .setNegativeButton("关闭", null)
+                .setPositiveButton(R.string.copy, (d, w) -> copy(plain))
+                .setNegativeButton(R.string.close, null)
                 .show();
     }
 
@@ -603,12 +623,13 @@ class UsagePage {
         StringBuilder sb = new StringBuilder();
         sb.append(dayTitleFmt.format(new Date(s.start))).append(' ')
                 .append(hms.format(new Date(s.start))).append(" → ")
-                .append(s.src.ongoing && !s.partial ? "现在" : hms.format(new Date(s.end)))
-                .append("  ").append(UiKit.dur(s.ms())).append('\n');
+                .append(s.src.ongoing && !s.partial
+                        ? a.getString(R.string.now) : hms.format(new Date(s.end)))
+                .append("  ").append(UiKit.dur(a, s.ms())).append('\n');
         for (Reading.Seg seg : s.segs) {
             sb.append(hms.format(new Date(seg.start))).append('\t')
                     .append(AppNames.label(a, seg.pkg)).append('\t')
-                    .append(UiKit.dur(seg.ms())).append('\t')
+                    .append(UiKit.dur(a, seg.ms())).append('\t')
                     .append(seg.pkg).append('\n');
         }
         return sb.toString();
@@ -619,7 +640,7 @@ class UsagePage {
             ClipboardManager cm = (ClipboardManager) a.getSystemService(Context.CLIPBOARD_SERVICE);
             if (cm != null) {
                 cm.setPrimaryClip(ClipData.newPlainText("screentime", text));
-                Toast.makeText(a, "已复制", Toast.LENGTH_SHORT).show();
+                Toast.makeText(a, R.string.copied, Toast.LENGTH_SHORT).show();
             }
         } catch (Throwable ignored) {
         }

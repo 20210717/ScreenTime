@@ -98,39 +98,45 @@ final class UiKit {
         return v;
     }
 
-    static String dur(long ms) {
+    static String dur(Context c, long ms) {
         long s = Math.round(ms / 1000.0);
         if (s <= 0) {
-            return "0秒";
+            return c.getString(R.string.dur_seconds, 0);
         }
         if (s < 60) {
-            return s + "秒";
+            return c.getString(R.string.dur_seconds, s);
         }
         long m = s / 60;
         long ss = s % 60;
         if (m < 60) {
-            return ss == 0 ? m + "分" : m + "分" + ss + "秒";
+            return ss == 0
+                    ? c.getString(R.string.dur_minutes, m)
+                    : c.getString(R.string.dur_minutes_seconds, m, ss);
         }
         long h = m / 60;
         m = m % 60;
         if (m == 0) {
-            return h + "时";
+            return c.getString(R.string.dur_hours, h);
         }
-        return ss == 0 ? h + "时" + m + "分" : h + "时" + m + "分" + ss + "秒";
+        return ss == 0
+                ? c.getString(R.string.dur_hours_minutes, h, m)
+                : c.getString(R.string.dur_hours_minutes_seconds, h, m, ss);
     }
 
     /** 短一点的口径，用在横条说明里 */
-    static String durShort(long ms) {
+    static String durShort(Context c, long ms) {
         long s = Math.round(ms / 1000.0);
         if (s < 60) {
-            return s + "秒";
+            return c.getString(R.string.dur_seconds, s);
         }
         long m = s / 60;
         if (m < 60) {
-            return m + "分";
+            return c.getString(R.string.dur_minutes, m);
         }
         long h = m / 60;
         m = m % 60;
-        return m == 0 ? h + "时" : h + "时" + m + "分";
+        return m == 0
+                ? c.getString(R.string.dur_hours, h)
+                : c.getString(R.string.dur_hours_minutes, h, m);
     }
 }

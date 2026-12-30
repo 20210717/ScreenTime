@@ -1,4 +1,74 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">屏幕记录</string>
+    <string name="app_name">ScreenTime</string>
+
+    <string name="refresh">Refresh</string>
+    <string name="refreshed">Refreshed</string>
+    <string name="tab_usage">Screen on</string>
+    <string name="tab_lock">Screen off</string>
+
+    <string name="empty_all">No records in the system ledger for the last 7 days.\n\nAccess may have just been granted, the system may not have written events yet, or UsageStats may have been cleared by your ROM.</string>
+    <string name="permission_message">Usage access has not been granted yet.\n\nThis permission only reads the system ledger. Without it, no data can be read; once granted, the last 7 days of records will appear immediately.</string>
+    <string name="grant_access">Grant access</string>
+    <string name="grant_toast">Turn on Usage access for ScreenTime</string>
+    <string name="grant_settings_failed">Could not open Settings. Grant access in Settings → Apps → Special app access.</string>
+    <string name="usage_empty">No screen-on records in the last 7 days.</string>
+    <string name="lock_empty">No screen-off records in the last 7 days.</string>
+
+    <string name="summary_screen">Screen-on over the last 7 days · Sessions: %1$d</string>
+    <string name="summary_screen_ongoing">Screen-on over the last 7 days · Completed: %1$d · 1 ongoing</string>
+    <string name="summary_lock">Screen-off over the last 7 days · Sessions: %1$d</string>
+    <string name="summary_lock_ongoing">Screen-off over the last 7 days · Completed: %1$d · 1 ongoing</string>
+    <string name="summary_usage_avg">Daily avg %1$s · In-app daily avg %2$s</string>
+    <string name="summary_lock_avg">Daily avg %1$s · Avg per session %2$s</string>
+    <string name="based_on_days">Based on %1$d days</string>
+    <string name="usage_breakdown">In-app %1$s · %2$d%% · Idle/Home %3$s</string>
+    <string name="usage_longest">Longest %1$s · %2$s at %3$s</string>
+    <string name="lock_longest">Longest %1$s · %2$s at %3$s</string>
+    <string name="lock_shortest">Shortest %1$s · %2$s at %3$s</string>
+    <string name="lock_midnight_note">Screen-off periods that cross midnight are split at midnight; each day counts only its own part, so daily totals stay within 24 hours.</string>
+
+    <string name="most_used">Most used</string>
+    <string name="collapse">Collapse</string>
+    <string name="expand">Expand</string>
+    <string name="expand_all_apps">Show all (%1$d)</string>
+    <string name="apps_total">Total: %1$d</string>
+    <string name="more_apps_hidden">More apps not shown: %1$d</string>
+    <string name="rank_sessions">%1$d sessions</string>
+    <string name="day_stats">Sessions: %1$d · Total %2$s · Longest %3$s</string>
+    <string name="usage_day_limit">Hidden on this day: %1$d (limit %2$d)</string>
+    <string name="lock_day_limit">Hidden on this day: %1$d (limit %2$d)</string>
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
+    <string name="ongoing">ongoing</string>
+    <string name="cross_day">Across midnight · current-day portion · Full span %1$s (%2$s → %3$s)</string>
+    <string name="now">Now</string>
+    <string name="screen_on_only">Screen on only; no app activity recorded</string>
+    <string name="more_apps_compact">%1$d apps total</string>
+    <string name="session_title">Screen-on session</string>
+    <string name="copy">Copy</string>
+    <string name="close">Close</string>
+    <string name="copied">Copied</string>
+    <string name="usage_detail_header">%1$s %2$s → %3$s · %4$s · Segments: %5$d</string>
+
+    <string name="routine_title">Routine (screen-on periods)</string>
+    <string name="screen_on">Screen on</string>
+    <string name="probe_hint">Press and hold any bar to see the exact time and state at that moment</string>
+    <string name="probe_on">Screen on · %1$s in this period</string>
+    <string name="probe_off">Screen off · %1$s elapsed</string>
+    <string name="lock_detail_off">Screen off · %1$s %2$s</string>
+    <string name="lock_detail_still_off">No screen-on event since</string>
+    <string name="lock_detail_on">Screen on · %1$s %2$s</string>
+    <string name="lock_detail_duration">Duration: %1$s</string>
+    <string name="lock_detail_split">\n\nSpans midnight and was split at 00:00. Full span: %1$s %2$s → %3$s %4$s, total %5$s</string>
+    <string name="lock_detail_title">Screen-off period</string>
+    <string name="unknown_app">Unknown</string>
+
+    <string name="day_title_pattern">EEE, MMM d</string>
+    <string name="dur_seconds">%1$ds</string>
+    <string name="dur_minutes">%1$dm</string>
+    <string name="dur_minutes_seconds">%1$dm %2$ds</string>
+    <string name="dur_hours">%1$dh</string>
+    <string name="dur_hours_minutes">%1$dh %2$dm</string>
+    <string name="dur_hours_minutes_seconds">%1$dh %2$dm %3$ds</string>
 </resources>

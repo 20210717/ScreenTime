@@ -62,17 +62,21 @@ class LockPage {
     private final Map<String, Boolean> expanded = new HashMap<>();
     private final Map<String, LinearLayout> dayBodies = new HashMap<>();
 
-    private final SimpleDateFormat hm = new SimpleDateFormat("HH:mm", Locale.getDefault());
-    private final SimpleDateFormat hms = new SimpleDateFormat("HH:mm:ss", Locale.getDefault());
-    private final SimpleDateFormat md = new SimpleDateFormat("MM-dd", Locale.getDefault());
-    private final SimpleDateFormat dayTitleFmt =
-            new SimpleDateFormat("M月d日 EEE", Locale.CHINA);
-    private final SimpleDateFormat dayKeyFmt =
-            new SimpleDateFormat("yyyyMMdd", Locale.getDefault());
+    private final SimpleDateFormat hm;
+    private final SimpleDateFormat hms;
+    private final SimpleDateFormat md;
+    private final SimpleDateFormat dayTitleFmt;
+    private final SimpleDateFormat dayKeyFmt;
 
     LockPage(Activity a, UsagePage.Host host) {
         this.a = a;
         this.host = host;
+        Locale locale = AppLocale.locale(a);
+        hm = new SimpleDateFormat("HH:mm", locale);
+        hms = new SimpleDateFormat("HH:mm:ss", locale);
+        md = new SimpleDateFormat("MM-dd", locale);
+        dayTitleFmt = new SimpleDateFormat(a.getString(R.string.day_title_pattern), locale);
+        dayKeyFmt = new SimpleDateFormat("yyyyMMdd", Locale.ROOT);
     }
 
     void build(LinearLayout container, Reading.Result result) {
@@ -86,7 +90,8 @@ class LockPage {
         List<Reading.Lock> locks = result.locks;
         if (locks.isEmpty()) {
             LinearLayout card = UiKit.glassCard(a);
-            card.addView(UiKit.text(a, "最近 7 天没有锁屏记录。", 14, UiKit.C_SUB), UiKit.match());
+            card.addView(UiKit.text(a, a.getString(R.string.lock_empty), 14, UiKit.C_SUB),
+                    UiKit.match());
             container.addView(card, UiKit.matchTop(a, 12));
             return;
         }
@@ -135,37 +140,40 @@ class LockPage {
         final int dayCount = Math.max(1, days.size());
         long avgEach = closed > 0 ? totalMs / closed : totalMs;
 
-        card.addView(UiKit.textBold(a, UiKit.dur(totalMs), 30, UiKit.C_TEXT), UiKit.match());
+        card.addView(UiKit.textBold(a, UiKit.dur(a, totalMs), 30, UiKit.C_TEXT), UiKit.match());
 
         card.addView(UiKit.text(a,
-                "最近 7 天锁屏合计 · 共 " + closed + " 次" + (ongoing ? "，另有一次进行中" : ""),
+                a.getString(ongoing ? R.string.summary_lock_ongoing : R.string.summary_lock,
+                        closed),
                 13, UiKit.C_SUB), UiKit.matchTop(a, 6));
 
         LinearLayout avgRow = UiKit.row(a);
         card.addView(avgRow, UiKit.matchTop(a, 10));
         avgRow.addView(UiKit.text(a,
-                "日均 " + UiKit.dur(Math.round((double) totalMs / dayCount))
-                        + "  ·  平均每次 " + UiKit.dur(avgEach),
+                a.getString(R.string.summary_lock_avg,
+                        UiKit.dur(a, Math.round((double) totalMs / dayCount)),
+                        UiKit.dur(a, avgEach)),
                 15, UiKit.C_TEXT), UiKit.weight());
-        avgRow.addView(UiKit.text(a, "按 " + dayCount + " 天算", 11, UiKit.C_HINT), UiKit.wrap());
+        avgRow.addView(UiKit.text(a, a.getString(R.string.based_on_days, dayCount),
+                11, UiKit.C_HINT), UiKit.wrap());
 
         if (longest != null && longest.ms() > 0) {
             card.addView(UiKit.text(a,
-                    "最长一次 " + UiKit.dur(longest.ms()) + " · "
-                            + dayTitleFmt.format(new Date(longest.start)) + " "
-                            + hm.format(new Date(longest.start)) + " 起",
+                    a.getString(R.string.lock_longest, UiKit.dur(a, longest.ms()),
+                            dayTitleFmt.format(new Date(longest.start)),
+                            hm.format(new Date(longest.start))),
                     12, UiKit.C_HINT), UiKit.matchTop(a, 8));
         }
         if (shortest != null && shortest.ms() > 0) {
             card.addView(UiKit.text(a,
-                    "最短一次 " + UiKit.dur(shortest.ms()) + " · "
-                            + dayTitleFmt.format(new Date(shortest.start)) + " "
-                            + hm.format(new Date(shortest.start)),
+                    a.getString(R.string.lock_shortest, UiKit.dur(a, shortest.ms()),
+                            dayTitleFmt.format(new Date(shortest.start)),
+                            hm.format(new Date(shortest.start))),
                     12, UiKit.C_HINT), UiKit.matchTop(a, 4));
         }
 
         card.addView(UiKit.text(a,
-                "跨 0 点的锁屏按 0 点切开，各算本日部分，所以每天的合计不会超过 24 小时",
+                a.getString(R.string.lock_midnight_note),
                 11, UiKit.C_HINT), UiKit.matchTop(a, 8));
         return card;
     }
@@ -177,18 +185,19 @@ class LockPage {
 
         LinearLayout head = UiKit.row(a);
         card.addView(head, UiKit.match());
-        head.addView(UiKit.text(a, "作息（亮屏时段）", 14, UiKit.C_SUB), UiKit.weight());
+        head.addView(UiKit.text(a, a.getString(R.string.routine_title), 14, UiKit.C_SUB),
+                UiKit.weight());
 
         View legend = UiKit.dot(a, 0xFF34D399, 9);
         LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(
                 UiKit.dp(a, 9), UiKit.dp(a, 9));
         llp.setMargins(0, 0, UiKit.dp(a, 5), 0);
         head.addView(legend, llp);
-        head.addView(UiKit.text(a, "亮屏", 11, UiKit.C_HINT), UiKit.wrap());
+        head.addView(UiKit.text(a, a.getString(R.string.screen_on), 11, UiKit.C_HINT),
+                UiKit.wrap());
 
-        probeView = UiKit.text(a, "按住任意一条带子，可以看那一刻的准确时间和状态",
+        probeView = UiKit.text(a, a.getString(R.string.probe_hint),
                 12, UiKit.C_HINT);
-        probeView.setSingleLine(true);
         card.addView(probeView, UiKit.matchTop(a, 8));
 
         long todayStart = dayStartOf(System.currentTimeMillis());
@@ -249,7 +258,7 @@ class LockPage {
         slp.setMargins(0, 0, UiKit.dp(a, 10), 0);
         row.addView(strip, slp);
 
-        row.addView(UiKit.text(a, UiKit.durShort(onMs), 12, UiKit.C_HINT), UiKit.wrap());
+        row.addView(UiKit.text(a, UiKit.durShort(a, onMs), 12, UiKit.C_HINT), UiKit.wrap());
         return row;
     }
 
@@ -268,8 +277,8 @@ class LockPage {
         String t = hm.format(new Date(time));
         long len = rangeEnd - rangeStart;
         String detail = screenOn
-                ? "亮屏 · 这一段 " + UiKit.dur(len)
-                : "锁屏 · 持续 " + UiKit.dur(len);
+                ? a.getString(R.string.probe_on, UiKit.dur(a, len))
+                : a.getString(R.string.probe_off, UiKit.dur(a, len));
         probeView.setText(day + "   " + t + "   " + detail);
         probeView.setTextColor(screenOn ? 0xFF0F766E : 0xFF64748B);
     }
@@ -354,12 +363,14 @@ class LockPage {
         box.addView(row, UiKit.match());
         row.addView(UiKit.textBold(a, dayLabel(key), 16, UiKit.C_TEXT), UiKit.weight());
 
-        final TextView toggle = UiKit.text(a, isExpanded(key) ? "收起" : "展开", 12, UiKit.C_HINT);
+        final TextView toggle = UiKit.text(a,
+                a.getString(isExpanded(key) ? R.string.collapse : R.string.expand),
+                12, UiKit.C_HINT);
         row.addView(toggle, UiKit.wrap());
 
         final TextView stats = UiKit.text(a,
-                list.size() + " 次 · 合计 " + UiKit.dur(total)
-                        + " · 最长一次 " + UiKit.dur(longestMs),
+                a.getString(R.string.day_stats, list.size(), UiKit.dur(a, total),
+                        UiKit.dur(a, longestMs)),
                 12, UiKit.C_HINT);
         box.addView(stats, UiKit.matchTop(a, 2));
 
@@ -375,7 +386,7 @@ class LockPage {
                     }
                     body.setVisibility(nowExpanded ? View.VISIBLE : View.GONE);
                 }
-                toggle.setText(nowExpanded ? "收起" : "展开");
+                toggle.setText(nowExpanded ? R.string.collapse : R.string.expand);
             }
         });
         return box;
@@ -393,7 +404,7 @@ class LockPage {
         }
         if (list.size() > n) {
             body.addView(UiKit.text(a,
-                    "这一天还有 " + (list.size() - n) + " 段锁屏没显示（上限 " + CARD_LIMIT + "）",
+                    a.getString(R.string.lock_day_limit, list.size() - n, CARD_LIMIT),
                     12, UiKit.C_HINT), UiKit.matchTop(a, 6));
         }
     }
@@ -412,10 +423,10 @@ class LockPage {
 
     private String dayLabel(String key) {
         if (key.equals(dayKeyFmt.format(new Date()))) {
-            return "今天";
+            return a.getString(R.string.today);
         }
         if (key.equals(yesterdayKey())) {
-            return "昨天";
+            return a.getString(R.string.yesterday);
         }
         try {
             return dayTitleFmt.format(dayKeyFmt.parse(key));
@@ -442,14 +453,17 @@ class LockPage {
         span.setSingleLine(true);
         head.addView(span, UiKit.weight());
 
-        head.addView(UiKit.text(a, UiKit.dur(s.ms()) + (s.src.ongoing && !s.partial ? " · 进行中" : ""),
+        head.addView(UiKit.text(a, UiKit.dur(a, s.ms())
+                        + (s.src.ongoing && !s.partial
+                        ? " · " + a.getString(R.string.ongoing) : ""),
                 13, UiKit.C_SUB), UiKit.wrap());
 
         if (s.partial) {
             card.addView(UiKit.text(a,
-                    "跨天 · 本日部分 · 整段 " + UiKit.dur(s.src.ms()) + "（"
-                            + hm.format(new Date(s.src.start)) + " → "
-                            + (s.src.ongoing ? "现在" : hm.format(new Date(s.src.end))) + "）",
+                    a.getString(R.string.cross_day, UiKit.dur(a, s.src.ms()),
+                            hm.format(new Date(s.src.start)),
+                            s.src.ongoing ? a.getString(R.string.now)
+                                    : hm.format(new Date(s.src.end))),
                     11, UiKit.C_HINT), UiKit.matchTop(a, 6));
         }
 
@@ -495,7 +509,7 @@ class LockPage {
         if (!s.src.ongoing && s.end == dayEnd) {
             to = "24:00";
         } else if (s.src.ongoing && s.end == s.src.end) {
-            to = "现在";
+            to = a.getString(R.string.now);
         } else {
             to = hm.format(new Date(s.end));
         }
@@ -504,30 +518,32 @@ class LockPage {
 
     private void showDetail(Slice s) {
         StringBuilder sb = new StringBuilder();
-        sb.append(dayTitleFmt.format(new Date(s.start))).append(' ')
-                .append(hms.format(new Date(s.start))).append(" 熄屏\n");
+        sb.append(a.getString(R.string.lock_detail_off,
+                dayTitleFmt.format(new Date(s.start)),
+                hms.format(new Date(s.start)))).append('\n');
         if (s.src.ongoing && !s.partial) {
-            sb.append("到现在还没亮屏\n");
+            sb.append(a.getString(R.string.lock_detail_still_off)).append('\n');
         } else {
-            sb.append(dayTitleFmt.format(new Date(s.end))).append(' ')
-                    .append(hms.format(new Date(s.end))).append(" 亮屏\n");
+            sb.append(a.getString(R.string.lock_detail_on,
+                    dayTitleFmt.format(new Date(s.end)),
+                    hms.format(new Date(s.end)))).append('\n');
         }
-        sb.append("本段时长 ").append(UiKit.dur(s.ms()));
+        sb.append(a.getString(R.string.lock_detail_duration, UiKit.dur(a, s.ms())));
         if (s.partial) {
-            sb.append("\n\n跨天，已按 0 点切开。整段 ")
-                    .append(dayTitleFmt.format(new Date(s.src.start))).append(' ')
-                    .append(hms.format(new Date(s.src.start))).append(" → ")
-                    .append(dayTitleFmt.format(new Date(s.src.end))).append(' ')
-                    .append(hms.format(new Date(s.src.end)))
-                    .append("，共 ").append(UiKit.dur(s.src.ms()));
+            sb.append(a.getString(R.string.lock_detail_split,
+                    dayTitleFmt.format(new Date(s.src.start)),
+                    hms.format(new Date(s.src.start)),
+                    dayTitleFmt.format(new Date(s.src.end)),
+                    hms.format(new Date(s.src.end)),
+                    UiKit.dur(a, s.src.ms())));
         }
 
         final String text = sb.toString();
         new AlertDialog.Builder(a)
-                .setTitle("这一段锁屏")
+                .setTitle(R.string.lock_detail_title)
                 .setMessage(text)
-                .setPositiveButton("复制", (d, w) -> copy(text))
-                .setNegativeButton("关闭", null)
+                .setPositiveButton(R.string.copy, (d, w) -> copy(text))
+                .setNegativeButton(R.string.close, null)
                 .show();
     }
 
@@ -536,7 +552,7 @@ class LockPage {
             ClipboardManager cm = (ClipboardManager) a.getSystemService(Context.CLIPBOARD_SERVICE);
             if (cm != null) {
                 cm.setPrimaryClip(ClipData.newPlainText("screentime", text));
-                Toast.makeText(a, "已复制", Toast.LENGTH_SHORT).show();
+                Toast.makeText(a, R.string.copied, Toast.LENGTH_SHORT).show();
             }
         } catch (Throwable ignored) {
         }

@@ -1,6 +1,7 @@
 package com.yg.screentime;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
@@ -30,6 +31,11 @@ public class MainActivity extends Activity implements UsagePage.Host {
     private Reading.Result data;
     private UsagePage usagePage;
     private LockPage lockPage;
+
+    @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(AppLocale.wrap(newBase));
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -87,15 +93,16 @@ public class MainActivity extends Activity implements UsagePage.Host {
         LinearLayout h = UiKit.row(this);
         h.setPadding(UiKit.dp(this, 20), UiKit.dp(this, 20), UiKit.dp(this, 20),
                 UiKit.dp(this, 10));
-        h.addView(UiKit.textBold(this, "屏幕记录", 24, UiKit.C_TEXT), UiKit.weight());
+        h.addView(UiKit.textBold(this, getString(R.string.app_name), 24, UiKit.C_TEXT),
+                UiKit.weight());
 
-        TextView refresh = UiKit.text(this, "刷新", 13, UiKit.C_ACCENT);
+        TextView refresh = UiKit.text(this, getString(R.string.refresh), 13, UiKit.C_ACCENT);
         refresh.setPadding(UiKit.dp(this, 12), UiKit.dp(this, 6), 0, UiKit.dp(this, 6));
         refresh.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 refresh();
-                Toast.makeText(MainActivity.this, "已重新读取", Toast.LENGTH_SHORT).show();
+                Toast.makeText(MainActivity.this, R.string.refreshed, Toast.LENGTH_SHORT).show();
             }
         });
         h.addView(refresh, UiKit.wrap());
@@ -113,8 +120,8 @@ public class MainActivity extends Activity implements UsagePage.Host {
         bar.setPadding(UiKit.dp(this, 5), UiKit.dp(this, 5), UiKit.dp(this, 5),
                 UiKit.dp(this, 5));
 
-        tabUsage = makeTab("亮屏时间");
-        tabLock = makeTab("锁屏时间");
+        tabUsage = makeTab(getString(R.string.tab_usage));
+        tabLock = makeTab(getString(R.string.tab_lock));
         tabUsage.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -221,7 +228,7 @@ public class MainActivity extends Activity implements UsagePage.Host {
         if (data == null || data.isEmpty()) {
             LinearLayout card = UiKit.glassCard(this);
             card.addView(UiKit.text(this,
-                    "系统账本里最近 7 天没有记录。\n\n可能是刚授权、系统还没写入，或者 UsageStats 被 ROM 清过。",
+                    getString(R.string.empty_all),
                     14, UiKit.C_SUB), UiKit.match());
             contentRoot.addView(card, UiKit.matchTop(this, 12));
             return;
@@ -237,11 +244,11 @@ public class MainActivity extends Activity implements UsagePage.Host {
     private View permissionCard() {
         LinearLayout card = UiKit.glassCard(this);
         card.addView(UiKit.text(this,
-                "还没授予「使用情况访问权限」。\n\n这个权限只读系统账本，不给就什么都读不到；给上之后，最近 7 天的记录会立刻出现。",
+                getString(R.string.permission_message),
                 14, UiKit.C_SUB), UiKit.match());
 
         Button b = new Button(this);
-        b.setText("去授权");
+        b.setText(R.string.grant_access);
         b.setAllCaps(false);
         b.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -256,9 +263,9 @@ public class MainActivity extends Activity implements UsagePage.Host {
     private void gotoUsageAccess() {
         try {
             startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS));
-            Toast.makeText(this, "给「屏幕记录」打开使用情况访问权限", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, R.string.grant_toast, Toast.LENGTH_LONG).show();
         } catch (Throwable t) {
-            Toast.makeText(this, "打不开设置，请到 设置 → 应用 → 特殊权限 里授权",
+            Toast.makeText(this, R.string.grant_settings_failed,
                     Toast.LENGTH_LONG).show();
         }
     }

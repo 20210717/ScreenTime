@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">屏幕记录</string>
+
+    <string name="refresh">刷新</string>
+    <string name="refreshed">已重新读取</string>
+    <string name="tab_usage">亮屏时间</string>
+    <string name="tab_lock">锁屏时间</string>
+
+    <string name="empty_all">系统账本里最近 7 天没有记录。\n\n可能是刚授权、系统还没写入，或者 UsageStats 被 ROM 清过。</string>
+    <string name="permission_message">还没授予「使用情况访问权限」。\n\n这个权限只读系统账本，不给就什么都读不到；给上之后，最近 7 天的记录会立刻出现。</string>
+    <string name="grant_access">去授权</string>
+    <string name="grant_toast">给「屏幕记录」打开使用情况访问权限</string>
+    <string name="grant_settings_failed">打不开设置，请到 设置 → 应用 → 特殊权限 里授权</string>
+    <string name="usage_empty">最近 7 天没有亮屏记录。</string>
+    <string name="lock_empty">最近 7 天没有锁屏记录。</string>
+
+    <string name="summary_screen">最近 7 天亮屏合计 · 共 %1$d 次</string>
+    <string name="summary_screen_ongoing">最近 7 天亮屏合计 · 共 %1$d 次，另有一次进行中</string>
+    <string name="summary_lock">最近 7 天锁屏合计 · 共 %1$d 次</string>
+    <string name="summary_lock_ongoing">最近 7 天锁屏合计 · 共 %1$d 次，另有一次进行中</string>
+    <string name="summary_usage_avg">日均 %1$s  ·  应用内日均 %2$s</string>
+    <string name="summary_lock_avg">日均 %1$s  ·  平均每次 %2$s</string>
+    <string name="based_on_days">按 %1$d 天算</string>
+    <string name="usage_breakdown">应用内 %1$s · 占 %2$d%%    ·    空闲/桌面 %3$s</string>
+    <string name="usage_longest">最长一次 %1$s · %2$s %3$s 起</string>
+    <string name="lock_longest">最长一次 %1$s · %2$s %3$s 起</string>
+    <string name="lock_shortest">最短一次 %1$s · %2$s %3$s</string>
+    <string name="lock_midnight_note">跨 0 点的锁屏按 0 点切开，各算本日部分，所以每天的合计不会超过 24 小时</string>
+
+    <string name="most_used">最常用</string>
+    <string name="collapse">收起</string>
+    <string name="expand">展开</string>
+    <string name="expand_all_apps">展开全部 %1$d 个</string>
+    <string name="apps_total">共 %1$d 个</string>
+    <string name="more_apps_hidden">还有 %1$d 个应用没列出</string>
+    <string name="rank_sessions">%1$d次</string>
+    <string name="day_stats">%1$d 次 · 合计 %2$s · 最长一次 %3$s</string>
+    <string name="usage_day_limit">这一天还有 %1$d 次亮屏没显示（上限 %2$d）</string>
+    <string name="lock_day_limit">这一天还有 %1$d 段锁屏没显示（上限 %2$d）</string>
+    <string name="today">今天</string>
+    <string name="yesterday">昨天</string>
+    <string name="ongoing">进行中</string>
+    <string name="cross_day">跨天 · 本日部分 · 整段 %1$s（%2$s → %3$s）</string>
+    <string name="now">现在</string>
+    <string name="screen_on_only">仅亮屏，没有记录到应用</string>
+    <string name="more_apps_compact">等%1$d个</string>
+    <string name="session_title">这一次亮屏</string>
+    <string name="copy">复制</string>
+    <string name="close">关闭</string>
+    <string name="copied">已复制</string>
+    <string name="usage_detail_header">%1$s %2$s → %3$s · %4$s · %5$d 段</string>
+
+    <string name="routine_title">作息（亮屏时段）</string>
+    <string name="screen_on">亮屏</string>
+    <string name="probe_hint">按住任意一条带子，可以看那一刻的准确时间和状态</string>
+    <string name="probe_on">亮屏 · 这一段 %1$s</string>
+    <string name="probe_off">锁屏 · 持续 %1$s</string>
+    <string name="lock_detail_off">%1$s %2$s 熄屏</string>
+    <string name="lock_detail_still_off">到现在还没亮屏</string>
+    <string name="lock_detail_on">%1$s %2$s 亮屏</string>
+    <string name="lock_detail_duration">本段时长 %1$s</string>
+    <string name="lock_detail_split">\n\n跨天，已按 0 点切开。整段 %1$s %2$s → %3$s %4$s，共 %5$s</string>
+    <string name="lock_detail_title">这一段锁屏</string>
+    <string name="unknown_app">未知</string>
+
+    <string name="day_title_pattern">M月d日 EEE</string>
+    <string name="dur_seconds">%1$d秒</string>
+    <string name="dur_minutes">%1$d分</string>
+    <string name="dur_minutes_seconds">%1$d分%2$d秒</string>
+    <string name="dur_hours">%1$d时</string>
+    <string name="dur_hours_minutes">%1$d时%2$d分</string>
+    <string name="dur_hours_minutes_seconds">%1$d时%2$d分%3$d秒</string>
+</resources>

@@ -17,9 +17,10 @@ public final class AppNames {
 
     public static String label(Context c, String pkg) {
         if (pkg == null) {
-            return "未知";
+            return c.getString(R.string.unknown_app);
         }
-        String hit = CACHE.get(pkg);
+        String key = AppLocale.locale(c).toLanguageTag() + '\0' + pkg;
+        String hit = CACHE.get(key);
         if (hit != null) {
             return hit;
         }
@@ -34,7 +35,7 @@ public final class AppNames {
         } catch (Throwable ignored) {
             // Android 11+ 包可见性、应用已卸载等，都退回包名
         }
-        CACHE.put(pkg, name);
+        CACHE.put(key, name);
         return name;
     }
 
