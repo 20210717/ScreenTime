@@ -90,7 +90,7 @@ class LockPage {
         List<Reading.Lock> locks = result.locks;
         if (locks.isEmpty()) {
             LinearLayout card = UiKit.glassCard(a);
-            card.addView(UiKit.text(a, a.getString(R.string.lock_empty), 14, UiKit.C_SUB),
+            card.addView(UiKit.text(a, a.getString(R.string.lock_empty), 14, UiTheme.sub(a)),
                     UiKit.match());
             container.addView(card, UiKit.matchTop(a, 12));
             return;
@@ -140,12 +140,12 @@ class LockPage {
         final int dayCount = Math.max(1, days.size());
         long avgEach = closed > 0 ? totalMs / closed : totalMs;
 
-        card.addView(UiKit.textBold(a, UiKit.dur(a, totalMs), 30, UiKit.C_TEXT), UiKit.match());
+        card.addView(UiKit.textBold(a, UiKit.dur(a, totalMs), 30, UiTheme.text(a)), UiKit.match());
 
         card.addView(UiKit.text(a,
                 a.getString(ongoing ? R.string.summary_lock_ongoing : R.string.summary_lock,
                         closed),
-                13, UiKit.C_SUB), UiKit.matchTop(a, 6));
+                13, UiTheme.sub(a)), UiKit.matchTop(a, 6));
 
         LinearLayout avgRow = UiKit.row(a);
         card.addView(avgRow, UiKit.matchTop(a, 10));
@@ -153,28 +153,28 @@ class LockPage {
                 a.getString(R.string.summary_lock_avg,
                         UiKit.dur(a, Math.round((double) totalMs / dayCount)),
                         UiKit.dur(a, avgEach)),
-                15, UiKit.C_TEXT), UiKit.weight());
+                15, UiTheme.text(a)), UiKit.weight());
         avgRow.addView(UiKit.text(a, a.getString(R.string.based_on_days, dayCount),
-                11, UiKit.C_HINT), UiKit.wrap());
+                11, UiTheme.hint(a)), UiKit.wrap());
 
         if (longest != null && longest.ms() > 0) {
             card.addView(UiKit.text(a,
                     a.getString(R.string.lock_longest, UiKit.dur(a, longest.ms()),
                             dayTitleFmt.format(new Date(longest.start)),
                             hm.format(new Date(longest.start))),
-                    12, UiKit.C_HINT), UiKit.matchTop(a, 8));
+                    12, UiTheme.hint(a)), UiKit.matchTop(a, 8));
         }
         if (shortest != null && shortest.ms() > 0) {
             card.addView(UiKit.text(a,
                     a.getString(R.string.lock_shortest, UiKit.dur(a, shortest.ms()),
                             dayTitleFmt.format(new Date(shortest.start)),
                             hm.format(new Date(shortest.start))),
-                    12, UiKit.C_HINT), UiKit.matchTop(a, 4));
+                    12, UiTheme.hint(a)), UiKit.matchTop(a, 4));
         }
 
         card.addView(UiKit.text(a,
                 a.getString(R.string.lock_midnight_note),
-                11, UiKit.C_HINT), UiKit.matchTop(a, 8));
+                11, UiTheme.hint(a)), UiKit.matchTop(a, 8));
         return card;
     }
 
@@ -185,19 +185,19 @@ class LockPage {
 
         LinearLayout head = UiKit.row(a);
         card.addView(head, UiKit.match());
-        head.addView(UiKit.text(a, a.getString(R.string.routine_title), 14, UiKit.C_SUB),
+        head.addView(UiKit.text(a, a.getString(R.string.routine_title), 14, UiTheme.sub(a)),
                 UiKit.weight());
 
-        View legend = UiKit.dot(a, 0xFF34D399, 9);
+        View legend = UiKit.dot(a, UiTheme.stripOn(a), 9);
         LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(
                 UiKit.dp(a, 9), UiKit.dp(a, 9));
         llp.setMargins(0, 0, UiKit.dp(a, 5), 0);
         head.addView(legend, llp);
-        head.addView(UiKit.text(a, a.getString(R.string.screen_on), 11, UiKit.C_HINT),
+        head.addView(UiKit.text(a, a.getString(R.string.screen_on), 11, UiTheme.hint(a)),
                 UiKit.wrap());
 
         probeView = UiKit.text(a, a.getString(R.string.probe_hint),
-                12, UiKit.C_HINT);
+                12, UiTheme.hint(a));
         card.addView(probeView, UiKit.matchTop(a, 8));
 
         long todayStart = dayStartOf(System.currentTimeMillis());
@@ -226,7 +226,7 @@ class LockPage {
 
         LinearLayout row = UiKit.row(a);
 
-        TextView label = UiKit.text(a, md.format(new Date(dayStart)), 12, UiKit.C_SUB);
+        TextView label = UiKit.text(a, md.format(new Date(dayStart)), 12, UiTheme.sub(a));
         row.addView(label, new LinearLayout.LayoutParams(
                 UiKit.dp(a, 54), ViewGroup.LayoutParams.WRAP_CONTENT));
 
@@ -258,7 +258,7 @@ class LockPage {
         slp.setMargins(0, 0, UiKit.dp(a, 10), 0);
         row.addView(strip, slp);
 
-        row.addView(UiKit.text(a, UiKit.durShort(a, onMs), 12, UiKit.C_HINT), UiKit.wrap());
+        row.addView(UiKit.text(a, UiKit.durShort(a, onMs), 12, UiTheme.hint(a)), UiKit.wrap());
         return row;
     }
 
@@ -280,7 +280,7 @@ class LockPage {
                 ? a.getString(R.string.probe_on, UiKit.dur(a, len))
                 : a.getString(R.string.probe_off, UiKit.dur(a, len));
         probeView.setText(day + "   " + t + "   " + detail);
-        probeView.setTextColor(screenOn ? 0xFF0F766E : 0xFF64748B);
+        probeView.setTextColor(screenOn ? UiTheme.probeOn(a) : UiTheme.probeOff(a));
     }
 
     // ---------------- 按 0 点切分 ----------------
@@ -361,17 +361,17 @@ class LockPage {
 
         LinearLayout row = UiKit.row(a);
         box.addView(row, UiKit.match());
-        row.addView(UiKit.textBold(a, dayLabel(key), 16, UiKit.C_TEXT), UiKit.weight());
+        row.addView(UiKit.textBold(a, dayLabel(key), 16, UiTheme.text(a)), UiKit.weight());
 
         final TextView toggle = UiKit.text(a,
                 a.getString(isExpanded(key) ? R.string.collapse : R.string.expand),
-                12, UiKit.C_HINT);
+                12, UiTheme.hint(a));
         row.addView(toggle, UiKit.wrap());
 
         final TextView stats = UiKit.text(a,
                 a.getString(R.string.day_stats, list.size(), UiKit.dur(a, total),
                         UiKit.dur(a, longestMs)),
-                12, UiKit.C_HINT);
+                12, UiTheme.hint(a));
         box.addView(stats, UiKit.matchTop(a, 2));
 
         box.setOnClickListener(new View.OnClickListener() {
@@ -405,7 +405,7 @@ class LockPage {
         if (list.size() > n) {
             body.addView(UiKit.text(a,
                     a.getString(R.string.lock_day_limit, list.size() - n, CARD_LIMIT),
-                    12, UiKit.C_HINT), UiKit.matchTop(a, 6));
+                    12, UiTheme.hint(a)), UiKit.matchTop(a, 6));
         }
     }
 
@@ -443,20 +443,20 @@ class LockPage {
         LinearLayout head = UiKit.row(a);
         card.addView(head, UiKit.match());
 
-        View dot = UiKit.dot(a, 0xFF64748B, 8);
+        View dot = UiKit.dot(a, UiTheme.lockDot(a), 8);
         LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
                 UiKit.dp(a, 8), UiKit.dp(a, 8));
         dlp.setMargins(0, 0, UiKit.dp(a, 9), 0);
         head.addView(dot, dlp);
 
-        TextView span = UiKit.text(a, rangeText(s), 14, UiKit.C_TEXT);
+        TextView span = UiKit.text(a, rangeText(s), 14, UiTheme.text(a));
         span.setSingleLine(true);
         head.addView(span, UiKit.weight());
 
         head.addView(UiKit.text(a, UiKit.dur(a, s.ms())
                         + (s.src.ongoing && !s.partial
                         ? " · " + a.getString(R.string.ongoing) : ""),
-                13, UiKit.C_SUB), UiKit.wrap());
+                13, UiTheme.sub(a)), UiKit.wrap());
 
         if (s.partial) {
             card.addView(UiKit.text(a,
@@ -464,7 +464,7 @@ class LockPage {
                             hm.format(new Date(s.src.start)),
                             s.src.ongoing ? a.getString(R.string.now)
                                     : hm.format(new Date(s.src.end))),
-                    11, UiKit.C_HINT), UiKit.matchTop(a, 6));
+                    11, UiTheme.hint(a)), UiKit.matchTop(a, 6));
         }
 
         LinearLayout track = new LinearLayout(a);
@@ -477,14 +477,14 @@ class LockPage {
         float ratio = dayMax <= 0 ? 0f : Math.max(0.02f, Math.min(1f, (float) s.ms() / dayMax));
         View fill = new View(a);
         GradientDrawable fg = new GradientDrawable();
-        fg.setColor(0xFF94A3B8);
+        fg.setColor(UiTheme.lockBar(a));
         fg.setCornerRadius(UiKit.dp(a, 2));
         fill.setBackground(fg);
         track.addView(fill, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.MATCH_PARENT, ratio));
         View rest = new View(a);
         GradientDrawable rg = new GradientDrawable();
-        rg.setColor(0x26FFFFFF);
+        rg.setColor(UiTheme.lockBarRest(a));
         rg.setCornerRadius(UiKit.dp(a, 2));
         rest.setBackground(rg);
         track.addView(rest, new LinearLayout.LayoutParams(0,

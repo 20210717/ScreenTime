@@ -51,9 +51,9 @@ class DayStripView extends View {
 
     DayStripView(Context c) {
         super(c);
-        bg.setColor(0x33FFFFFF);
-        on.setColor(0xFF34D399);
-        cursor.setColor(0xCC1E293B);
+        bg.setColor(UiTheme.stripBg(c));
+        on.setColor(UiTheme.stripOn(c));
+        cursor.setColor(UiTheme.stripCursor(c));
         cursor.setStrokeWidth(UiKit.dp(c, 2));
         radiusPx = UiKit.dp(c, 4);
         slop = (int) (UiKit.dp(c, 6));

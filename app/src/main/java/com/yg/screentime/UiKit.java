@@ -11,12 +11,6 @@ import android.widget.TextView;
 /** 玻璃质感的公共零件 */
 final class UiKit {
 
-    static final int C_TEXT = 0xFF1E293B;
-    static final int C_SUB = 0xFF475569;
-    static final int C_HINT = 0xFF94A3B8;
-    static final int C_ACCENT = 0xFF4F46E5;
-    static final int C_GOOD = 0xFF10B981;
-
     private UiKit() {
     }
 
@@ -24,16 +18,16 @@ final class UiKit {
         return Math.round(c.getResources().getDisplayMetrics().density * v);
     }
 
-    /** 半透明白 + 高光描边 + 阴影 = 玻璃卡 */
+    /** 半透明玻璃 + 高光描边 + 阴影 */
     static LinearLayout glassCard(Context c) {
         LinearLayout card = new LinearLayout(c);
         card.setOrientation(LinearLayout.VERTICAL);
         int p = dp(c, 16);
         card.setPadding(p, p, p, p);
         GradientDrawable g = new GradientDrawable();
-        g.setColor(0xB3FFFFFF);
+        g.setColor(UiTheme.card(c));
         g.setCornerRadius(dp(c, 20));
-        g.setStroke(dp(c, 1), 0xD9FFFFFF);
+        g.setStroke(dp(c, 1), UiTheme.cardStroke(c));
         card.setBackground(g);
         card.setElevation(dp(c, 3));
         return card;
@@ -42,9 +36,9 @@ final class UiKit {
     /** 更轻的一层玻璃，用于内嵌块 */
     static GradientDrawable innerGlass(Context c, int radiusDp) {
         GradientDrawable g = new GradientDrawable();
-        g.setColor(0x66FFFFFF);
+        g.setColor(UiTheme.innerCard(c));
         g.setCornerRadius(dp(c, radiusDp));
-        g.setStroke(dp(c, 1), 0x99FFFFFF);
+        g.setStroke(dp(c, 1), UiTheme.innerStroke(c));
         return g;
     }
 

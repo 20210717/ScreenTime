@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.Gravity;
@@ -41,9 +42,17 @@ public class MainActivity extends Activity implements UsagePage.Host {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         try {
-            getWindow().setStatusBarColor(0xFFEDF2FF);
-            getWindow().getDecorView().setSystemUiVisibility(
-                    View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+            boolean dark = UiTheme.isDark(this);
+            getWindow().setStatusBarColor(UiTheme.statusBar(this));
+            getWindow().setNavigationBarColor(UiTheme.navigationBar(this));
+            int flags = 0;
+            if (!dark) {
+                flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                }
+            }
+            getWindow().getDecorView().setSystemUiVisibility(flags);
         } catch (Throwable ignored) {
         }
         usagePage = new UsagePage(this, this);
@@ -93,10 +102,10 @@ public class MainActivity extends Activity implements UsagePage.Host {
         LinearLayout h = UiKit.row(this);
         h.setPadding(UiKit.dp(this, 20), UiKit.dp(this, 20), UiKit.dp(this, 20),
                 UiKit.dp(this, 10));
-        h.addView(UiKit.textBold(this, getString(R.string.app_name), 24, UiKit.C_TEXT),
+        h.addView(UiKit.textBold(this, getString(R.string.app_name), 24, UiTheme.text(this)),
                 UiKit.weight());
 
-        TextView refresh = UiKit.text(this, getString(R.string.refresh), 13, UiKit.C_ACCENT);
+        TextView refresh = UiKit.text(this, getString(R.string.refresh), 13, UiTheme.accent(this));
         refresh.setPadding(UiKit.dp(this, 12), UiKit.dp(this, 6), 0, UiKit.dp(this, 6));
         refresh.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -113,9 +122,9 @@ public class MainActivity extends Activity implements UsagePage.Host {
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         GradientDrawable g = new GradientDrawable();
-        g.setColor(0x4DFFFFFF);
+        g.setColor(UiTheme.tabBar(this));
         g.setCornerRadius(UiKit.dp(this, 22));
-        g.setStroke(UiKit.dp(this, 1), 0x80FFFFFF);
+        g.setStroke(UiKit.dp(this, 1), UiTheme.tabBarStroke(this));
         bar.setBackground(g);
         bar.setPadding(UiKit.dp(this, 5), UiKit.dp(this, 5), UiKit.dp(this, 5),
                 UiKit.dp(this, 5));
@@ -147,7 +156,7 @@ public class MainActivity extends Activity implements UsagePage.Host {
     }
 
     private TextView makeTab(String text) {
-        TextView t = UiKit.textBold(this, text, 14, 0xFF64748B);
+        TextView t = UiKit.textBold(this, text, 14, UiTheme.tabInactiveText(this));
         t.setGravity(Gravity.CENTER);
         t.setPadding(0, UiKit.dp(this, 11), 0, UiKit.dp(this, 11));
         return t;
@@ -171,14 +180,14 @@ public class MainActivity extends Activity implements UsagePage.Host {
     private void applyTabStyle(TextView t, boolean on) {
         if (on) {
             GradientDrawable g = new GradientDrawable();
-            g.setColor(0xF2FFFFFF);
+            g.setColor(UiTheme.tabActive(this));
             g.setCornerRadius(UiKit.dp(this, 17));
             t.setBackground(g);
-            t.setTextColor(0xFF1E1E2E);
+            t.setTextColor(UiTheme.tabActiveText(this));
             t.setElevation(UiKit.dp(this, 2));
         } else {
             t.setBackground(null);
-            t.setTextColor(0xFF64748B);
+            t.setTextColor(UiTheme.tabInactiveText(this));
             t.setElevation(0);
         }
     }
@@ -229,7 +238,7 @@ public class MainActivity extends Activity implements UsagePage.Host {
             LinearLayout card = UiKit.glassCard(this);
             card.addView(UiKit.text(this,
                     getString(R.string.empty_all),
-                    14, UiKit.C_SUB), UiKit.match());
+                    14, UiTheme.sub(this)), UiKit.match());
             contentRoot.addView(card, UiKit.matchTop(this, 12));
             return;
         }
@@ -245,7 +254,7 @@ public class MainActivity extends Activity implements UsagePage.Host {
         LinearLayout card = UiKit.glassCard(this);
         card.addView(UiKit.text(this,
                 getString(R.string.permission_message),
-                14, UiKit.C_SUB), UiKit.match());
+                14, UiTheme.sub(this)), UiKit.match());
 
         Button b = new Button(this);
         b.setText(R.string.grant_access);

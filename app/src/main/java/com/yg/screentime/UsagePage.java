@@ -142,12 +142,12 @@ class UsagePage {
         }
         final int dayCount = Math.max(1, days.size());
 
-        card.addView(UiKit.textBold(a, UiKit.dur(a, totalMs), 30, UiKit.C_TEXT), UiKit.match());
+        card.addView(UiKit.textBold(a, UiKit.dur(a, totalMs), 30, UiTheme.text(a)), UiKit.match());
 
         card.addView(UiKit.text(a,
                 a.getString(ongoing ? R.string.summary_screen_ongoing : R.string.summary_screen,
                         closed),
-                13, UiKit.C_SUB), UiKit.matchTop(a, 6));
+                13, UiTheme.sub(a)), UiKit.matchTop(a, 6));
 
         LinearLayout avgRow = UiKit.row(a);
         card.addView(avgRow, UiKit.matchTop(a, 10));
@@ -155,22 +155,22 @@ class UsagePage {
                 a.getString(R.string.summary_usage_avg,
                         UiKit.dur(a, Math.round((double) totalMs / dayCount)),
                         UiKit.dur(a, Math.round((double) appMs / dayCount))),
-                15, UiKit.C_TEXT), UiKit.weight());
+                15, UiTheme.text(a)), UiKit.weight());
         avgRow.addView(UiKit.text(a, a.getString(R.string.based_on_days, dayCount),
-                11, UiKit.C_HINT), UiKit.wrap());
+                11, UiTheme.hint(a)), UiKit.wrap());
 
         int pct = totalMs > 0 ? (int) Math.round(appMs * 100.0 / totalMs) : 0;
         card.addView(UiKit.text(a,
                 a.getString(R.string.usage_breakdown, UiKit.dur(a, appMs), pct,
                         UiKit.dur(a, Math.max(0, totalMs - appMs))),
-                13, UiKit.C_SUB), UiKit.matchTop(a, 8));
+                13, UiTheme.sub(a)), UiKit.matchTop(a, 8));
 
         if (longest != null && longest.ms() > 0) {
             card.addView(UiKit.text(a,
                     a.getString(R.string.usage_longest, UiKit.dur(a, longest.ms()),
                             dayTitleFmt.format(new Date(longest.start)),
                             hm.format(new Date(longest.start))),
-                    12, UiKit.C_HINT), UiKit.matchTop(a, 6));
+                    12, UiTheme.hint(a)), UiKit.matchTop(a, 6));
         }
         return card;
     }
@@ -196,10 +196,10 @@ class UsagePage {
 
         LinearLayout head = UiKit.row(a);
         card.addView(head, UiKit.match());
-        head.addView(UiKit.text(a, a.getString(R.string.most_used), 14, UiKit.C_SUB),
+        head.addView(UiKit.text(a, a.getString(R.string.most_used), 14, UiTheme.sub(a)),
                 UiKit.weight());
 
-        TextView toggle = UiKit.text(a, "", 12, UiKit.C_ACCENT);
+        TextView toggle = UiKit.text(a, "", 12, UiTheme.accent(a));
         toggle.setPadding(UiKit.dp(a, 10), UiKit.dp(a, 4), 0, UiKit.dp(a, 4));
         head.addView(toggle, UiKit.wrap());
 
@@ -216,7 +216,7 @@ class UsagePage {
             });
         } else {
             toggle.setText(a.getString(R.string.apps_total, pkgs.size()));
-            toggle.setTextColor(UiKit.C_HINT);
+            toggle.setTextColor(UiTheme.hint(a));
         }
 
         int limit = rankExpanded
@@ -230,7 +230,7 @@ class UsagePage {
         if (pkgs.size() > limit) {
             card.addView(UiKit.text(a,
                     a.getString(R.string.more_apps_hidden, pkgs.size() - limit),
-                    12, UiKit.C_HINT), UiKit.matchTop(a, 8));
+                    12, UiTheme.hint(a)), UiKit.matchTop(a, 8));
         }
         return card;
     }
@@ -243,20 +243,20 @@ class UsagePage {
         LinearLayout head = UiKit.row(a);
         box.addView(head, UiKit.match());
 
-        View dot = UiKit.dot(a, Palette.bar(pkg), 10);
+        View dot = UiKit.dot(a, Palette.bar(a, pkg), 10);
         LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
                 UiKit.dp(a, 10), UiKit.dp(a, 10));
         dlp.setMargins(0, 0, UiKit.dp(a, 8), 0);
         head.addView(dot, dlp);
 
-        TextView name = UiKit.text(a, AppNames.label(a, pkg), 14, UiKit.C_TEXT);
+        TextView name = UiKit.text(a, AppNames.label(a, pkg), 14, UiTheme.text(a));
         name.setSingleLine(true);
         head.addView(name, UiKit.weight());
 
         head.addView(UiKit.text(a, UiKit.dur(a, ms)
                         + (cnt != null && cnt > 1
                         ? " · " + a.getString(R.string.rank_sessions, cnt) : ""),
-                13, UiKit.C_SUB), UiKit.wrap());
+                13, UiTheme.sub(a)), UiKit.wrap());
 
         LinearLayout track = new LinearLayout(a);
         track.setOrientation(LinearLayout.HORIZONTAL);
@@ -268,14 +268,14 @@ class UsagePage {
         float ratio = max <= 0 ? 0f : Math.max(0.02f, Math.min(1f, (float) ms / max));
         View fill = new View(a);
         GradientDrawable fg = new GradientDrawable();
-        fg.setColor(Palette.bar(pkg));
+        fg.setColor(Palette.bar(a, pkg));
         fg.setCornerRadius(UiKit.dp(a, 3));
         fill.setBackground(fg);
         track.addView(fill, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.MATCH_PARENT, ratio));
         View rest = new View(a);
         GradientDrawable rg = new GradientDrawable();
-        rg.setColor(0x33FFFFFF);
+        rg.setColor(UiTheme.rankRest(a));
         rg.setCornerRadius(UiKit.dp(a, 3));
         rest.setBackground(rg);
         track.addView(rest, new LinearLayout.LayoutParams(0,
@@ -380,17 +380,17 @@ class UsagePage {
 
         LinearLayout row = UiKit.row(a);
         box.addView(row, UiKit.match());
-        row.addView(UiKit.textBold(a, dayLabel(key), 16, UiKit.C_TEXT), UiKit.weight());
+        row.addView(UiKit.textBold(a, dayLabel(key), 16, UiTheme.text(a)), UiKit.weight());
 
         final TextView toggle = UiKit.text(a,
                 a.getString(isExpanded(key) ? R.string.collapse : R.string.expand),
-                12, UiKit.C_HINT);
+                12, UiTheme.hint(a));
         row.addView(toggle, UiKit.wrap());
 
         final TextView stats = UiKit.text(a,
                 a.getString(R.string.day_stats, list.size(), UiKit.dur(a, total),
                         UiKit.dur(a, longestMs)),
-                12, UiKit.C_HINT);
+                12, UiTheme.hint(a));
         box.addView(stats, UiKit.matchTop(a, 2));
 
         box.setOnClickListener(new View.OnClickListener() {
@@ -420,7 +420,7 @@ class UsagePage {
         if (list.size() > n) {
             body.addView(UiKit.text(a,
                     a.getString(R.string.usage_day_limit, list.size() - n, CARD_LIMIT),
-                    12, UiKit.C_HINT), UiKit.matchTop(a, 6));
+                    12, UiTheme.hint(a)), UiKit.matchTop(a, 6));
         }
     }
 
@@ -458,15 +458,15 @@ class UsagePage {
         LinearLayout head = UiKit.row(a);
         card.addView(head, UiKit.match());
 
-        head.addView(UiKit.text(a, rangeText(s), 15, UiKit.C_TEXT), UiKit.weight());
+        head.addView(UiKit.text(a, rangeText(s), 15, UiTheme.text(a)), UiKit.weight());
         head.addView(UiKit.text(a, UiKit.dur(a, s.ms())
                         + (s.src.ongoing && !s.partial
                         ? " · " + a.getString(R.string.ongoing) : ""),
-                13, UiKit.C_SUB), UiKit.wrap());
+                13, UiTheme.sub(a)), UiKit.wrap());
 
         card.addView(bar(s), barParams());
 
-        TextView apps = UiKit.text(a, topText(s), 13, UiKit.C_SUB);
+        TextView apps = UiKit.text(a, topText(s), 13, UiTheme.sub(a));
         apps.setPadding(0, UiKit.dp(a, 8), 0, 0);
         card.addView(apps, UiKit.match());
 
@@ -476,7 +476,7 @@ class UsagePage {
                             hm.format(new Date(s.src.start)),
                             s.src.ongoing ? a.getString(R.string.now)
                                     : hm.format(new Date(s.src.end))),
-                    11, UiKit.C_HINT), UiKit.matchTop(a, 6));
+                    11, UiTheme.hint(a)), UiKit.matchTop(a, 6));
         }
 
         card.setOnClickListener(new View.OnClickListener() {
@@ -511,7 +511,7 @@ class UsagePage {
         if (s.segs.isEmpty() || s.ms() <= 0) {
             View flat = new View(a);
             GradientDrawable g = new GradientDrawable();
-            g.setColor(0x33FFFFFF);
+            g.setColor(UiTheme.rankRest(a));
             g.setCornerRadius(UiKit.dp(a, 4));
             flat.setBackground(g);
             bar.addView(flat, new LinearLayout.LayoutParams(
@@ -523,7 +523,7 @@ class UsagePage {
             Reading.Seg seg = s.segs.get(i);
             View v = new View(a);
             GradientDrawable g = new GradientDrawable();
-            g.setColor(Palette.of(seg.pkg));
+            g.setColor(Palette.of(a, seg.pkg));
             g.setCornerRadius(UiKit.dp(a, 3));
             v.setBackground(g);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
@@ -579,7 +579,7 @@ class UsagePage {
                         dayTitleFmt.format(new Date(s.start)),
                         hms.format(new Date(s.start)), end,
                         UiKit.dur(a, s.ms()), s.segs.size()),
-                13, UiKit.C_HINT), UiKit.match());
+                13, UiTheme.hint(a)), UiKit.match());
 
         android.widget.ScrollView sv = new android.widget.ScrollView(a);
         LinearLayout rows = new LinearLayout(a);
@@ -592,22 +592,22 @@ class UsagePage {
             r.setPadding(0, UiKit.dp(a, 6), 0, UiKit.dp(a, 6));
             rows.addView(r, UiKit.match());
 
-            View dot = UiKit.dot(a, Palette.of(seg.pkg), 10);
+            View dot = UiKit.dot(a, Palette.of(a, seg.pkg), 10);
             LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
                     UiKit.dp(a, 10), UiKit.dp(a, 10));
             dlp.setMargins(0, 0, UiKit.dp(a, 8), 0);
             r.addView(dot, dlp);
 
-            TextView t = UiKit.text(a, hms.format(new Date(seg.start)), 12, UiKit.C_HINT);
+            TextView t = UiKit.text(a, hms.format(new Date(seg.start)), 12, UiTheme.hint(a));
             LinearLayout.LayoutParams tlp = UiKit.wrap();
             tlp.setMargins(0, 0, UiKit.dp(a, 10), 0);
             r.addView(t, tlp);
 
-            TextView name = UiKit.text(a, AppNames.label(a, seg.pkg), 14, UiKit.C_TEXT);
+            TextView name = UiKit.text(a, AppNames.label(a, seg.pkg), 14, UiTheme.text(a));
             name.setSingleLine(true);
             r.addView(name, UiKit.weight());
 
-            r.addView(UiKit.text(a, UiKit.dur(a, seg.ms()), 13, UiKit.C_SUB), UiKit.wrap());
+            r.addView(UiKit.text(a, UiKit.dur(a, seg.ms()), 13, UiTheme.sub(a)), UiKit.wrap());
         }
 
         final String plain = plainText(s);
@@ -648,7 +648,7 @@ class UsagePage {
 
     private View emptyHint(String text) {
         LinearLayout card = UiKit.glassCard(a);
-        card.addView(UiKit.text(a, text, 14, UiKit.C_SUB), UiKit.match());
+        card.addView(UiKit.text(a, text, 14, UiTheme.sub(a)), UiKit.match());
         return card;
     }
 }
